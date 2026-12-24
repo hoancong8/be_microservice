@@ -14,6 +14,8 @@ public record CreateProductRequest(
         @NotNull(message = "Giá bán không được để trống")
         @DecimalMin(value = "0.0", inclusive = false, message = "Giá bán phải > 0") BigDecimal price,
         @NotNull(message = "Tồn kho không được để trống")
-        @Min(value = 0, message = "Tồn kho phải >= 0") Integer stock
+        @Min(value = 0, message = "Tồn kho phải >= 0") Integer stock,
+        String imageUrl,
+        Boolean isActive
 ) {
 }

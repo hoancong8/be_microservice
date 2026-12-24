@@ -35,17 +35,33 @@ class ManageProductUseCaseTest {
     @Test
     void update_rejectsDifferentMerchantWithForbidden() {
         Product product = new Product(10L, 1L, "Shop A", 1L, "Electronics",
-                "Laptop", "Desc", new BigDecimal("1500.00"), 5, 0L);
-        Store ownerStore = new Store(1L, "merchant-a", "Shop A", null);
+                "Laptop", "Desc", new BigDecimal("1500.00"), 5, null, true, 0L);
+        Store ownerStore = new Store(1L, "merchant-a", "Shop A", null, "123 Le Loi", null, null, "ACTIVE");
 
         when(productRepository.findById(10L)).thenReturn(Optional.of(product));
         when(storeRepository.findById(1L)).thenReturn(Optional.of(ownerStore));
 
         DomainException ex = assertThrows(DomainException.class,
                 () -> manageProductUseCase.update("merchant-b", 10L, 1L,
-                        "Laptop", "Desc", new BigDecimal("1500.00"), 5));
+                        "Laptop", "Desc", new BigDecimal("1500.00"), 5, null, true));
 
         assertEquals(DomainErrorType.FORBIDDEN, ex.getErrorType());
         verify(productRepository, never()).save(any());
+    }
+
+    @Test
+    void updateStatus_togglesActiveForOwner() {
+        Product product = new Product(10L, 1L, "Shop A", 1L, "Electronics",
+                "Laptop", "Desc", new BigDecimal("1500.00"), 5, null, true, 0L);
+        Store ownerStore = new Store(1L, "merchant-a", "Shop A", null, "123 Le Loi", null, null, "ACTIVE");
+
+        when(productRepository.findById(10L)).thenReturn(Optional.of(product));
+        when(storeRepository.findById(1L)).thenReturn(Optional.of(ownerStore));
+        when(productRepository.save(any(Product.class))).thenAnswer(inv -> inv.getArgument(0));
+
+        Product updated = manageProductUseCase.updateStatus("merchant-a", 10L, false);
+
+        assertEquals(false, updated.getIsActive());
+        verify(productRepository).save(product);
     }
 }

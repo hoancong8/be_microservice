@@ -4,6 +4,10 @@ import jakarta.validation.constraints.NotBlank;
 
 public record CreateStoreRequest(
         @NotBlank(message = "Tên cửa hàng không được để trống") String name,
-        String description
+        String description,
+        String address,
+        Double lat,
+        Double lng,
+        String status
 ) {
 }

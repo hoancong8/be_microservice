@@ -13,5 +13,8 @@ public interface SpringDataProductRepository extends JpaRepository<ProductJpaEnt
     List<ProductJpaEntity> findAll();
 
     @EntityGraph(attributePaths = {"store", "category"})
+    List<ProductJpaEntity> findByStoreId(Long storeId);
+
+    @EntityGraph(attributePaths = {"store", "category"})
     Optional<ProductJpaEntity> findById(Long id);
 }

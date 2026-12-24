@@ -1,1 +1,2 @@
 com.example.common.web.CommonWebAutoConfiguration
+com.example.common.storage.MinioAutoConfiguration

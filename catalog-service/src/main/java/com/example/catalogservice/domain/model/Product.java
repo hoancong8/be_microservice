@@ -23,6 +23,8 @@ public class Product {
     private String description;
     private BigDecimal price;
     private Integer stock;
+    private String imageUrl;
+    private Boolean isActive;
     private Long version;
 
     /** Đảm bảo chỉ chủ sở hữu cửa hàng mới được phép chỉnh sửa sản phẩm. */

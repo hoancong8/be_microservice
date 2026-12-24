@@ -5,6 +5,7 @@ import lombok.Getter;
 import lombok.Setter;
 
 import java.math.BigDecimal;
+import java.time.Instant;
 
 @Entity
 @Table(name = "products")
@@ -35,6 +36,20 @@ public class ProductJpaEntity {
     @Column(nullable = false)
     private Integer stock = 0;
 
+    private String imageUrl;
+
+    private Boolean isActive = true;
+
+    private Instant createdAt;
+
     @Version
     private Long version;
+
+    @PrePersist
+    void onCreate() {
+        this.createdAt = Instant.now();
+        if (this.isActive == null) {
+            this.isActive = true;
+        }
+    }
 }

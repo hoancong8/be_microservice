@@ -7,6 +7,7 @@ import java.util.Optional;
 
 public interface ProductRepositoryPort {
     List<Product> findAll();
+    List<Product> findByStoreId(Long storeId);
     Optional<Product> findById(Long id);
     Product save(Product product);
 }

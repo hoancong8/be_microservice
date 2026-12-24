@@ -1,5 +1,6 @@
 dependencies {
 	implementation(project(":common"))
+	implementation("io.minio:minio:8.5.17")
 	implementation("org.springframework.boot:spring-boot-starter-oauth2-resource-server")
 	implementation("org.springframework.boot:spring-boot-starter-data-jpa")
 	implementation("org.springframework.boot:spring-boot-starter-validation")

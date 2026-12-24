@@ -6,6 +6,8 @@ import org.springframework.http.HttpMethod;
 import org.springframework.security.config.Customizer;
 import org.springframework.security.config.annotation.web.builders.HttpSecurity;
 import org.springframework.security.config.http.SessionCreationPolicy;
+import org.springframework.security.oauth2.server.resource.web.BearerTokenResolver;
+import org.springframework.security.oauth2.server.resource.web.DefaultBearerTokenResolver;
 import org.springframework.security.web.SecurityFilterChain;
 
 @Configuration
@@ -17,13 +19,36 @@ public class SecurityConfig {
                 .csrf(csrf -> csrf.disable())
                 .sessionManagement(sm -> sm.sessionCreationPolicy(SessionCreationPolicy.STATELESS))
                 .authorizeHttpRequests(auth -> auth
-                        // Khách vãng lai vẫn xem được danh mục, cửa hàng, sản phẩm
-                        .requestMatchers(HttpMethod.GET, "/api/catalog/**").permitAll()
+                        // Hồ sơ cửa hàng & sản phẩm của chính chủ shop phải xác thực
+                        .requestMatchers("/api/catalog/stores/me", "/api/catalog/products/me").authenticated()
+                        // Khách vãng lai vẫn xem được danh mục, cửa hàng, sản phẩm, voucher công khai và media
+                        .requestMatchers(HttpMethod.GET, "/api/catalog/**", "/api/vouchers/public/**", "/demo-media/**").permitAll()
                         // Cho phép đăng ký, đăng nhập, /error và xem Swagger không cần token
                         .requestMatchers("/api/auth/**", "/swagger-ui.html", "/swagger-ui/**", "/v3/api-docs/**", "/error").permitAll()
-                        // Các API còn lại yêu cầu JWT hợp lệ từ Keycloak
+                        // Các API còn lại (bao gồm WebSocket /api/orders/ws) yêu cầu JWT hợp lệ từ Keycloak
                         .anyRequest().authenticated())
-                .oauth2ResourceServer(oauth2 -> oauth2.jwt(Customizer.withDefaults()))
+                .oauth2ResourceServer(oauth2 -> oauth2
+                        .bearerTokenResolver(wsAwareBearerTokenResolver())
+                        .jwt(Customizer.withDefaults()))
                 .build();
+    }
+
+    /** Cho phép lấy ?token=... khi handshake WebSocket từ trình duyệt (vốn không gửi được Authorization header). */
+    private BearerTokenResolver wsAwareBearerTokenResolver() {
+        DefaultBearerTokenResolver headerResolver = new DefaultBearerTokenResolver();
+        DefaultBearerTokenResolver queryResolver = new DefaultBearerTokenResolver();
+        queryResolver.setAllowUriQueryParameter(true);
+
+        return request -> {
+            String headerToken = headerResolver.resolve(request);
+            if (headerToken != null) {
+                return headerToken;
+            }
+            if ("/api/orders/ws".equals(request.getRequestURI())) {
+                String token = request.getParameter("token");
+                return (token != null && !token.isBlank()) ? token : queryResolver.resolve(request);
+            }
+            return null;
+        };
     }
 }

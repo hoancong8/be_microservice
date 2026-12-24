@@ -33,15 +33,29 @@ public class StoreRepositoryAdapter implements StoreRepositoryPort {
 
     @Override
     public Store save(Store store) {
-        StoreJpaEntity entity = new StoreJpaEntity();
-        entity.setId(store.getId());
+        StoreJpaEntity entity = store.getId() != null
+                ? springDataRepository.findById(store.getId()).orElseGet(StoreJpaEntity::new)
+                : new StoreJpaEntity();
         entity.setOwnerKeycloakId(store.getOwnerKeycloakId());
         entity.setName(store.getName());
         entity.setDescription(store.getDescription());
+        entity.setAddress(store.getAddress());
+        entity.setLat(store.getLat());
+        entity.setLng(store.getLng());
+        entity.setStatus(store.getStatus() != null ? store.getStatus() : "ACTIVE");
         return toDomain(springDataRepository.save(entity));
     }
 
     private Store toDomain(StoreJpaEntity entity) {
-        return new Store(entity.getId(), entity.getOwnerKeycloakId(), entity.getName(), entity.getDescription());
+        return new Store(
+                entity.getId(),
+                entity.getOwnerKeycloakId(),
+                entity.getName(),
+                entity.getDescription(),
+                entity.getAddress(),
+                entity.getLat(),
+                entity.getLng(),
+                entity.getStatus()
+        );
     }
 }

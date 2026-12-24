@@ -31,6 +31,12 @@ public class ProductRepositoryAdapter implements ProductRepositoryPort {
 
     @Override
     @Transactional(readOnly = true)
+    public List<Product> findByStoreId(Long storeId) {
+        return productRepository.findByStoreId(storeId).stream().map(this::toDomain).toList();
+    }
+
+    @Override
+    @Transactional(readOnly = true)
     public Optional<Product> findById(Long id) {
         return productRepository.findById(id).map(this::toDomain);
     }
@@ -51,6 +57,8 @@ public class ProductRepositoryAdapter implements ProductRepositoryPort {
         entity.setDescription(domain.getDescription());
         entity.setPrice(domain.getPrice());
         entity.setStock(domain.getStock());
+        entity.setImageUrl(domain.getImageUrl());
+        entity.setIsActive(domain.getIsActive() != null ? domain.getIsActive() : true);
 
         ProductJpaEntity saved = productRepository.save(entity);
         return new Product(
@@ -63,6 +71,8 @@ public class ProductRepositoryAdapter implements ProductRepositoryPort {
                 saved.getDescription(),
                 saved.getPrice(),
                 saved.getStock(),
+                saved.getImageUrl(),
+                saved.getIsActive(),
                 saved.getVersion()
         );
     }
@@ -78,6 +88,8 @@ public class ProductRepositoryAdapter implements ProductRepositoryPort {
                 entity.getDescription(),
                 entity.getPrice(),
                 entity.getStock(),
+                entity.getImageUrl(),
+                entity.getIsActive(),
                 entity.getVersion()
         );
     }

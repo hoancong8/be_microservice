@@ -13,7 +13,9 @@ public record ProductResponse(
         String name,
         String description,
         BigDecimal price,
-        Integer stock
+        Integer stock,
+        String imageUrl,
+        Boolean isActive
 ) {
     public static ProductResponse from(Product product) {
         return new ProductResponse(
@@ -25,7 +27,9 @@ public record ProductResponse(
                 product.getName(),
                 product.getDescription(),
                 product.getPrice(),
-                product.getStock()
+                product.getStock(),
+                product.getImageUrl(),
+                product.getIsActive()
         );
     }
 }

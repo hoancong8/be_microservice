@@ -7,6 +7,7 @@ plugins {
 dependencies {
 	implementation("org.springframework.boot:spring-boot-starter-webmvc")
 	implementation("org.springframework.boot:spring-boot-starter-oauth2-resource-server")
+	compileOnly("io.minio:minio:8.5.17")
 	compileOnly("org.projectlombok:lombok")
 	annotationProcessor("org.projectlombok:lombok")
 	api("org.springdoc:springdoc-openapi-starter-webmvc-api:3.2.1")

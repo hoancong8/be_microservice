@@ -30,13 +30,20 @@ public class ManageProductUseCase {
         return productRepository.findAll();
     }
 
+    public List<Product> getMyProducts(String ownerKeycloakId) {
+        Store store = storeRepository.findByOwnerKeycloakId(ownerKeycloakId)
+                .orElseThrow(() -> new DomainException(DomainErrorType.NOT_FOUND, "Bạn chưa tạo cửa hàng"));
+        return productRepository.findByStoreId(store.getId());
+    }
+
     public Product getById(Long id) {
         return productRepository.findById(id)
                 .orElseThrow(() -> new DomainException(DomainErrorType.NOT_FOUND, "Không tìm thấy sản phẩm: " + id));
     }
 
     public Product create(String ownerKeycloakId, Long categoryId,
-                          String name, String description, BigDecimal price, Integer stock) {
+                          String name, String description, BigDecimal price, Integer stock,
+                          String imageUrl, Boolean isActive) {
         Store store = storeRepository.findByOwnerKeycloakId(ownerKeycloakId)
                 .orElseThrow(() -> new DomainException(DomainErrorType.BAD_REQUEST, "Bạn chưa tạo cửa hàng"));
         Category category = findCategory(categoryId);
@@ -44,18 +51,16 @@ public class ManageProductUseCase {
         Product product = new Product(
                 null, store.getId(), store.getName(),
                 category.getId(), category.getName(),
-                name, description, price, stock, null
+                name, description, price, stock,
+                imageUrl, isActive != null ? isActive : true, null
         );
         return productRepository.save(product);
     }
 
     public Product update(String ownerKeycloakId, Long productId, Long categoryId,
-                          String name, String description, BigDecimal price, Integer stock) {
-        Product product = getById(productId);
-        Store store = storeRepository.findById(product.getStoreId())
-                .orElseThrow(() -> new DomainException(DomainErrorType.NOT_FOUND, "Không tìm thấy cửa hàng"));
-        product.ensureOwnedBy(ownerKeycloakId, store.getOwnerKeycloakId());
-
+                          String name, String description, BigDecimal price, Integer stock,
+                          String imageUrl, Boolean isActive) {
+        Product product = findOwnedProduct(ownerKeycloakId, productId);
         Category category = findCategory(categoryId);
         product.setCategoryId(category.getId());
         product.setCategoryName(category.getName());
@@ -63,7 +68,25 @@ public class ManageProductUseCase {
         product.setDescription(description);
         product.setPrice(price);
         product.setStock(stock);
+        product.setImageUrl(imageUrl);
+        if (isActive != null) {
+            product.setIsActive(isActive);
+        }
         return productRepository.save(product);
+    }
+
+    public Product updateStatus(String ownerKeycloakId, Long productId, boolean isActive) {
+        Product product = findOwnedProduct(ownerKeycloakId, productId);
+        product.setIsActive(isActive);
+        return productRepository.save(product);
+    }
+
+    private Product findOwnedProduct(String ownerKeycloakId, Long productId) {
+        Product product = getById(productId);
+        Store store = storeRepository.findById(product.getStoreId())
+                .orElseThrow(() -> new DomainException(DomainErrorType.NOT_FOUND, "Không tìm thấy cửa hàng"));
+        product.ensureOwnedBy(ownerKeycloakId, store.getOwnerKeycloakId());
+        return product;
     }
 
     private Category findCategory(Long categoryId) {

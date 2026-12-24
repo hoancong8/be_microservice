@@ -4,6 +4,8 @@ import jakarta.persistence.*;
 import lombok.Getter;
 import lombok.Setter;
 
+import java.time.Instant;
+
 @Entity
 @Table(name = "stores")
 @Getter
@@ -21,4 +23,22 @@ public class StoreJpaEntity {
     private String name;
 
     private String description;
+
+    private String address;
+
+    private Double lat;
+
+    private Double lng;
+
+    private String status = "ACTIVE";
+
+    private Instant createdAt;
+
+    @PrePersist
+    void onCreate() {
+        this.createdAt = Instant.now();
+        if (this.status == null) {
+            this.status = "ACTIVE";
+        }
+    }
 }

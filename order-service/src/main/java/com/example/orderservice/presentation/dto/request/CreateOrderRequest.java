@@ -1,11 +1,18 @@
 package com.example.orderservice.presentation.dto.request;
 
+import jakarta.validation.Valid;
 import jakarta.validation.constraints.Min;
-import jakarta.validation.constraints.NotNull;
+
+import java.util.List;
 
 public record CreateOrderRequest(
-        @NotNull(message = "productId không được để trống") Long productId,
-        @NotNull(message = "Số lượng không được để trống")
-        @Min(value = 1, message = "Số lượng phải >= 1") Integer quantity
+        Long productId,
+        @Min(value = 1, message = "Số lượng phải >= 1") Integer quantity,
+        @Valid List<CartItemRequest> items,
+        String shippingAddress,
+        String shippingPhone,
+        Double shippingLat,
+        Double shippingLng,
+        String voucherCode
 ) {
 }
