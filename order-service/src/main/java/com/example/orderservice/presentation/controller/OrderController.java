@@ -72,7 +72,7 @@ public class OrderController {
     }
 
     @Operation(summary = "Xem chi tiết đơn hàng theo ID", description = "Khách đặt đơn, chủ shop sở hữu đơn hoặc ADMIN")
-    @GetMapping("/{id}")
+    @GetMapping("/{id:[0-9]+}")
     public OrderResponse getOrderById(@PathVariable Long id,
                                       @AuthenticationPrincipal Jwt jwt,
                                       Authentication authentication,
