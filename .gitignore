@@ -46,6 +46,12 @@ docker-compose.override.yml
 *.key
 *.jks
 *.p12
+secrets/
+*firebase-adminsdk*.json
+*service-account*.json
+backups/
+*.dump
+*.sql.gz
 
 ### Logs & Temp ###
 *.log

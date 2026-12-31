@@ -1,12 +1,20 @@
+x-logging: &default-logging
+  driver: json-file
+  options:
+    max-size: "10m"
+    max-file: "3"
+
 services:
   postgres:
     image: postgres:17
+    restart: unless-stopped
+    logging: *default-logging
     environment:
       POSTGRES_DB: ${POSTGRES_DB:-demo}
       POSTGRES_USER: ${POSTGRES_USER:-postgres}
-      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:-admin}
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:?Thieu POSTGRES_PASSWORD trong .env}
     ports:
-      - "5433:5432"
+      - "127.0.0.1:${POSTGRES_PORT:-5433}:5432"
     volumes:
       - pgdata:/var/lib/postgresql/data
       - ./infra/postgres/init-dbs.sql:/docker-entrypoint-initdb.d/init-dbs.sql:ro
@@ -21,15 +29,20 @@ services:
       context: .
       args:
         SERVICE_NAME: user-service
+    restart: unless-stopped
+    logging: *default-logging
     environment:
       SPRING_DATASOURCE_URL: jdbc:postgresql://postgres:5432/user_db
       DB_USER: ${POSTGRES_USER:-postgres}
-      DB_PASSWORD: ${POSTGRES_PASSWORD:-admin}
+      DB_PASSWORD: ${POSTGRES_PASSWORD:?Thieu POSTGRES_PASSWORD trong .env}
       KEYCLOAK_JWK_SET_URI: http://keycloak:8080/realms/${KEYCLOAK_REALM:-demo}/protocol/openid-connect/certs
       KEYCLOAK_URL: http://keycloak:8080
       KEYCLOAK_REALM: ${KEYCLOAK_REALM:-demo}
+      KEYCLOAK_CLIENT_ID: ${KEYCLOAK_CLIENT_ID:-demo-app}
       KEYCLOAK_ADMIN: ${KEYCLOAK_ADMIN:-admin}
-      KEYCLOAK_ADMIN_PASSWORD: ${KEYCLOAK_ADMIN_PASSWORD:-admin}
+      KEYCLOAK_ADMIN_PASSWORD: ${KEYCLOAK_ADMIN_PASSWORD:?Thieu KEYCLOAK_ADMIN_PASSWORD trong .env}
+      SWAGGER_ENABLED: ${SWAGGER_ENABLED:-false}
+      SHOW_SQL: ${SHOW_SQL:-false}
     depends_on:
       postgres:
         condition: service_healthy
@@ -39,16 +52,20 @@ services:
       context: .
       args:
         SERVICE_NAME: catalog-service
+    restart: unless-stopped
+    logging: *default-logging
     environment:
       SPRING_DATASOURCE_URL: jdbc:postgresql://postgres:5432/catalog_db
       DB_USER: ${POSTGRES_USER:-postgres}
-      DB_PASSWORD: ${POSTGRES_PASSWORD:-admin}
+      DB_PASSWORD: ${POSTGRES_PASSWORD:?Thieu POSTGRES_PASSWORD trong .env}
       KEYCLOAK_JWK_SET_URI: http://keycloak:8080/realms/${KEYCLOAK_REALM:-demo}/protocol/openid-connect/certs
       MINIO_URL: http://minio:9000
-      MINIO_ACCESS_KEY: ${MINIO_ROOT_USER:-minioadmin}
-      MINIO_SECRET_KEY: ${MINIO_ROOT_PASSWORD:-minioadmin}
+      MINIO_ACCESS_KEY: ${MINIO_ROOT_USER:?Thieu MINIO_ROOT_USER trong .env}
+      MINIO_SECRET_KEY: ${MINIO_ROOT_PASSWORD:?Thieu MINIO_ROOT_PASSWORD trong .env}
       MINIO_BUCKET: ${MINIO_BUCKET:-demo-media}
       MINIO_PUBLIC_URL: ${MINIO_PUBLIC_URL:-http://localhost:9000}
+      SWAGGER_ENABLED: ${SWAGGER_ENABLED:-false}
+      SHOW_SQL: ${SHOW_SQL:-false}
     depends_on:
       postgres:
         condition: service_healthy
@@ -60,13 +77,17 @@ services:
       context: .
       args:
         SERVICE_NAME: order-service
+    restart: unless-stopped
+    logging: *default-logging
     environment:
       SPRING_DATASOURCE_URL: jdbc:postgresql://postgres:5432/order_db
       DB_USER: ${POSTGRES_USER:-postgres}
-      DB_PASSWORD: ${POSTGRES_PASSWORD:-admin}
+      DB_PASSWORD: ${POSTGRES_PASSWORD:?Thieu POSTGRES_PASSWORD trong .env}
       SERVICES_CATALOG_URL: http://catalog-service:8083
-      INTERNAL_SERVICE_SECRET: ${INTERNAL_SERVICE_SECRET:-demo-internal-secret}
+      INTERNAL_SERVICE_SECRET: ${INTERNAL_SERVICE_SECRET:?Thieu INTERNAL_SERVICE_SECRET trong .env}
       KEYCLOAK_JWK_SET_URI: http://keycloak:8080/realms/${KEYCLOAK_REALM:-demo}/protocol/openid-connect/certs
+      SWAGGER_ENABLED: ${SWAGGER_ENABLED:-false}
+      SHOW_SQL: ${SHOW_SQL:-false}
     depends_on:
       postgres:
         condition: service_healthy
@@ -78,11 +99,15 @@ services:
       context: .
       args:
         SERVICE_NAME: payment-service
+    restart: unless-stopped
+    logging: *default-logging
     environment:
       SPRING_DATASOURCE_URL: jdbc:postgresql://postgres:5432/payment_db
       DB_USER: ${POSTGRES_USER:-postgres}
-      DB_PASSWORD: ${POSTGRES_PASSWORD:-admin}
+      DB_PASSWORD: ${POSTGRES_PASSWORD:?Thieu POSTGRES_PASSWORD trong .env}
       KEYCLOAK_JWK_SET_URI: http://keycloak:8080/realms/${KEYCLOAK_REALM:-demo}/protocol/openid-connect/certs
+      SWAGGER_ENABLED: ${SWAGGER_ENABLED:-false}
+      SHOW_SQL: ${SHOW_SQL:-false}
     depends_on:
       postgres:
         condition: service_healthy
@@ -92,19 +117,22 @@ services:
       context: .
       args:
         SERVICE_NAME: delivery-service
+    restart: unless-stopped
+    logging: *default-logging
     environment:
       SPRING_DATASOURCE_URL: jdbc:postgresql://postgres:5432/delivery_db
       DB_USER: ${POSTGRES_USER:-postgres}
-      DB_PASSWORD: ${POSTGRES_PASSWORD:-admin}
+      DB_PASSWORD: ${POSTGRES_PASSWORD:?Thieu POSTGRES_PASSWORD trong .env}
       SERVICES_ORDER_URL: http://order-service:8082
       SERVICES_CATALOG_URL: http://catalog-service:8083
-      INTERNAL_SERVICE_SECRET: ${INTERNAL_SERVICE_SECRET:-demo-internal-secret}
+      INTERNAL_SERVICE_SECRET: ${INTERNAL_SERVICE_SECRET:?Thieu INTERNAL_SERVICE_SECRET trong .env}
       MINIO_URL: http://minio:9000
-      MINIO_ACCESS_KEY: ${MINIO_ROOT_USER:-minioadmin}
-      MINIO_SECRET_KEY: ${MINIO_ROOT_PASSWORD:-minioadmin}
+      MINIO_ACCESS_KEY: ${MINIO_ROOT_USER:?Thieu MINIO_ROOT_USER trong .env}
+      MINIO_SECRET_KEY: ${MINIO_ROOT_PASSWORD:?Thieu MINIO_ROOT_PASSWORD trong .env}
       MINIO_BUCKET: ${MINIO_BUCKET:-demo-media}
       MINIO_PUBLIC_URL: ${MINIO_PUBLIC_URL:-http://localhost:9000}
-      KEYCLOAK_JWK_SET_URI: http://keycloak:8080/realms/${KEYCLOAK_REALM:-demo}/protocol/openid-connect/certs
+      SWAGGER_ENABLED: ${SWAGGER_ENABLED:-false}
+      SHOW_SQL: ${SHOW_SQL:-false}
     depends_on:
       postgres:
         condition: service_healthy
@@ -116,8 +144,10 @@ services:
       context: .
       args:
         SERVICE_NAME: api-gateway
+    restart: unless-stopped
+    logging: *default-logging
     ports:
-      - "${GATEWAY_PORT:-8080}:8080"
+      - "127.0.0.1:${GATEWAY_PORT:-8080}:8080"
     environment:
       USER_SERVICE_URL: http://user-service:8081
       ORDER_SERVICE_URL: http://order-service:8082
@@ -126,6 +156,7 @@ services:
       DELIVERY_SERVICE_URL: http://delivery-service:8085
       MINIO_URL: http://minio:9000
       KEYCLOAK_JWK_SET_URI: http://keycloak:8080/realms/${KEYCLOAK_REALM:-demo}/protocol/openid-connect/certs
+      SWAGGER_ENABLED: ${SWAGGER_ENABLED:-false}
     depends_on:
       - user-service
       - order-service
@@ -135,32 +166,38 @@ services:
 
   keycloak:
     image: quay.io/keycloak/keycloak:26.0
+    restart: unless-stopped
+    logging: *default-logging
     command: start-dev
     environment:
       KEYCLOAK_ADMIN: ${KEYCLOAK_ADMIN:-admin}
-      KEYCLOAK_ADMIN_PASSWORD: ${KEYCLOAK_ADMIN_PASSWORD:-admin}
+      KEYCLOAK_ADMIN_PASSWORD: ${KEYCLOAK_ADMIN_PASSWORD:?Thieu KEYCLOAK_ADMIN_PASSWORD trong .env}
     ports:
-      - "${KEYCLOAK_PORT:-8180}:8080"
+      - "127.0.0.1:${KEYCLOAK_PORT:-8180}:8080"
     volumes:
       - keycloak_data:/opt/keycloak/data
 
   redis:
     image: redis:7-alpine
+    restart: unless-stopped
+    logging: *default-logging
     command: redis-server --appendonly yes
     ports:
-      - "6379:6379"
+      - "127.0.0.1:${REDIS_PORT:-6379}:6379"
     volumes:
       - redis_data:/data
 
   minio:
     image: coollabsio/minio:latest
+    restart: unless-stopped
+    logging: *default-logging
     command: server /data --console-address ":9001"
     environment:
-      MINIO_ROOT_USER: ${MINIO_ROOT_USER:-minioadmin}
-      MINIO_ROOT_PASSWORD: ${MINIO_ROOT_PASSWORD:-minioadmin}
+      MINIO_ROOT_USER: ${MINIO_ROOT_USER:?Thieu MINIO_ROOT_USER trong .env}
+      MINIO_ROOT_PASSWORD: ${MINIO_ROOT_PASSWORD:?Thieu MINIO_ROOT_PASSWORD trong .env}
     ports:
-      - "9000:9000"
-      - "9001:9001"
+      - "127.0.0.1:9000:9000"
+      - "127.0.0.1:9001:9001"
     volumes:
       - minio_data:/data
 

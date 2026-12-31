@@ -32,7 +32,7 @@ public class InternalOrderController {
             @PathVariable Long id,
             @RequestHeader(value = "X-Internal-Secret", required = false) String secret,
             @Valid @RequestBody UpdateOrderStatusRequest request) {
-        if (secret == null || !MessageDigest.isEqual(
+        if (internalSecretBytes.length == 0 || secret == null || !MessageDigest.isEqual(
                 internalSecretBytes, secret.getBytes(StandardCharsets.UTF_8))) {
             throw new DomainException(DomainErrorType.FORBIDDEN, "Internal secret không hợp lệ");
         }

@@ -1,5 +1,6 @@
 package com.example.apigateway.config;
 
+import org.springframework.beans.factory.annotation.Value;
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
 import org.springframework.http.HttpMethod;
@@ -14,19 +15,25 @@ import org.springframework.security.web.SecurityFilterChain;
 public class SecurityConfig {
 
     @Bean
-    public SecurityFilterChain securityFilterChain(HttpSecurity http) throws Exception {
+    public SecurityFilterChain securityFilterChain(
+            HttpSecurity http,
+            @Value("${springdoc.swagger-ui.enabled:false}") boolean swaggerEnabled) throws Exception {
         return http
                 .csrf(csrf -> csrf.disable())
                 .sessionManagement(sm -> sm.sessionCreationPolicy(SessionCreationPolicy.STATELESS))
-                .authorizeHttpRequests(auth -> auth
-                        // Hồ sơ cửa hàng & sản phẩm của chính chủ shop phải xác thực
-                        .requestMatchers("/api/catalog/stores/me", "/api/catalog/products/me").authenticated()
-                        // Khách vãng lai vẫn xem được danh mục, cửa hàng, sản phẩm, voucher công khai và media
-                        .requestMatchers(HttpMethod.GET, "/api/catalog/**", "/api/vouchers/public/**", "/demo-media/**").permitAll()
-                        // Cho phép đăng ký, đăng nhập, /error và xem Swagger không cần token
-                        .requestMatchers("/api/auth/**", "/swagger-ui.html", "/swagger-ui/**", "/v3/api-docs/**", "/error").permitAll()
-                        // Các API còn lại (bao gồm WebSocket /api/orders/ws) yêu cầu JWT hợp lệ từ Keycloak
-                        .anyRequest().authenticated())
+                .authorizeHttpRequests(auth -> {
+                    // Hồ sơ cửa hàng & sản phẩm của chính chủ shop phải xác thực
+                    auth.requestMatchers("/api/catalog/stores/me", "/api/catalog/products/me").authenticated()
+                            // Khách vãng lai vẫn xem được danh mục, cửa hàng, sản phẩm, voucher công khai và media
+                            .requestMatchers(HttpMethod.GET, "/api/catalog/**", "/api/vouchers/public/**", "/demo-media/**").permitAll()
+                            // Cho phép đăng ký, đăng nhập và /error không cần token
+                            .requestMatchers("/api/auth/**", "/error").permitAll();
+                    if (swaggerEnabled) {
+                        auth.requestMatchers("/swagger-ui.html", "/swagger-ui/**", "/v3/api-docs/**").permitAll();
+                    }
+                    // Các API còn lại (bao gồm WebSocket /api/orders/ws) yêu cầu JWT hợp lệ từ Keycloak
+                    auth.anyRequest().authenticated();
+                })
                 .oauth2ResourceServer(oauth2 -> oauth2
                         .bearerTokenResolver(wsAwareBearerTokenResolver())
                         .jwt(Customizer.withDefaults()))
